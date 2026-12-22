@@ -1,0 +1,9 @@
+top_module: sync_fifo
+sources: [rtl/sync_fifo.sv]
+specification: spec.md
+parameters: {DATA_WIDTH: 8, DEPTH: 16}
+test_directory: tb
+test_module: test_fifo
+simulator: icarus
+seed: 42
+timeout_seconds: 60

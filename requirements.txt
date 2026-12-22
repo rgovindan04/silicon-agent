@@ -1,0 +1,3 @@
+# Compatibility entry point for pip. Use make setup for the locked environment.
+-e .
+pytest==9.2.0
