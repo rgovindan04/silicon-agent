@@ -1,0 +1,33 @@
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": ["tests"],
+    "ruff.importStrategy": "fromEnvironment",
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true
+    },
+    "files.associations": {
+        "*.sv": "systemverilog",
+        "*.svh": "systemverilog"
+    },
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/.pytest_cache": true,
+        "**/.mypy_cache": true,
+        "**/.ruff_cache": true,
+        "**/.uv-cache": true,
+        "**/obj_dir": true,
+        "**/sim_build": true,
+        "**/*.vvp": true
+    },
+    "search.exclude": {
+        "**/.venv": true,
+        "**/build": true,
+        "**/dist": true,
+        "**/*.vcd": true,
+        "**/*.fst": true,
+        "reports/**": true
+    }
+}

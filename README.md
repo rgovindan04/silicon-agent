@@ -7,10 +7,12 @@ with independent tests before human review.
 
 ## Status
 
-Developer tooling works today. The [FIFO contract](designs/fifo/spec.md) and
+Phase 0 developer tooling is complete. The [FIFO contract](designs/fifo/spec.md) and
 configuration define the first design. The only simulated hardware is a
 temporary inverter used to check the toolchain. FIFO RTL, verification,
-the CLI and automated repair are planned. No API key is needed.
+the CLI and automated repair are planned. Until the CLI is implemented,
+`python -m siliconagent` prints a diagnostic and exits with code 2.
+No API key is needed.
 
 ## Getting started
 
@@ -26,7 +28,7 @@ make check
 uv selects Python 3.11 and installs the package in editable mode. Python source
 changes take effect without reinstalling. PyYAML and cocotb are runtime
 dependencies. pytest, Ruff, mypy and PyYAML type stubs support development.
-GTKWave is optional for inspecting waveforms.
+GTKWave and Surfer are optional waveform viewers.
 
 | Command | Purpose |
 | --- | --- |

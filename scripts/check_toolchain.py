@@ -28,7 +28,17 @@ async def invert(dut):
 
 
 def confirm_pass(report: Path) -> None:
-    cases = ElementTree.parse(report).findall(".//testcase")
+    root = ElementTree.parse(report).getroot()
+    # cocotb can omit totals. When present, they must agree with the single pass.
+    for suite in root.iter():
+        if suite.tag not in {"testsuites", "testsuite"}:
+            continue
+        for field, expected in (("tests", 1), ("failures", 0), ("errors", 0), ("skipped", 0)):
+            value = suite.get(field)
+            if value is not None and (not value.isdecimal() or int(value) != expected):
+                raise RuntimeError(f"Unexpected {suite.tag} count: {field}={value!r}")
+
+    cases = root.findall(".//testcase")
     if len(cases) != 1 or cases[0].get("name") != "invert":
         raise RuntimeError("Expected exactly one cocotb test named invert")
     if any(child.tag in {"error", "failure", "skipped"} for child in cases[0]):

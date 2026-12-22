@@ -12,11 +12,6 @@ brew install uv icarus-verilog verilator
 ```
 
 If Git or Make is missing, run `xcode-select --install` first.
-The old GTKWave app is incompatible with recent macOS releases. See the
-[GTKWave macOS guide](https://gtkwave.github.io/gtkwave/install/mac.html).
-The community formula currently builds a development snapshot only. If that
-tradeoff is acceptable, the optional command is
-`brew install --HEAD randomplum/gtkwave/gtkwave`. Skip it for a stable-only setup.
 
 ## Ubuntu 24.04 or newer
 
@@ -29,6 +24,18 @@ export PATH="$HOME/.local/bin:$PATH"
 
 The export applies to the current terminal. Repeat it if uv is missing in
 a new session. For optional waveform viewing, run `sudo apt install gtkwave`.
+
+## Optional editor and waveform tools
+
+Open the repository root in VS Code. The shared workspace settings select
+`.venv`, run pytest discovery under `tests/`, format Python with Ruff on save
+and associate `.sv` and `.svh` with SystemVerilog. If VS Code remembers a
+different interpreter, use **Python: Select Interpreter** to choose `.venv`.
+
+For waveform inspection, use GTKWave or the
+[Surfer extension for VS Code](https://marketplace.visualstudio.com/items?itemName=surfer-project.surfer).
+The workspace recommends extensions without installing them. Waveform files
+remain visible in the Explorer but are excluded from text searches.
 
 ## Both platforms
 
@@ -66,5 +73,5 @@ Saved reports, waveforms and benchmark inputs are outside cleanup scope.
   `python -V`, `cocotb-config --libpython` and `uname -m`. Use a native
   interpreter and simulator for the same architecture. Run `make toolchain-test`
   again and inspect the first loader error before the XML diagnostic.
-- **No waveform viewer** — GTKWave is optional. Headless validation works
-  without a GUI. A stale Homebrew receipt alone does not verify installation.
+- **No waveform viewer** — Headless validation needs neither viewer.
+  Doctor probes the GTKWave executable separately from any VS Code extensions.
