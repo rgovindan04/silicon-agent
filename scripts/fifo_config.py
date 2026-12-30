@@ -1,4 +1,4 @@
-"""Load the settings used by the FIFO smoke simulation."""
+"""Load the settings used by the FIFO simulations."""
 
 import re
 from dataclasses import dataclass
@@ -27,7 +27,7 @@ def _integer(value: object, name: str, minimum: int) -> int:
 
 
 def load_config(path: Path) -> FifoConfig:
-    """Validate smoke inputs and resolve paths relative to the YAML file."""
+    """Validate FIFO inputs and resolve paths relative to the YAML file."""
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, yaml.YAMLError) as exc:
@@ -64,9 +64,8 @@ def load_config(path: Path) -> FifoConfig:
     params = data.get("parameters")
     if not isinstance(params, dict) or set(params) != {"DATA_WIDTH", "DEPTH"}:
         raise ValueError("FIFO parameters must contain exactly DATA_WIDTH and DEPTH")
-    # The RTL allows narrower words, but the smoke trace must carry 0xA5 intact.
     parameters = {
-        "DATA_WIDTH": _integer(params["DATA_WIDTH"], "DATA_WIDTH", 8),
+        "DATA_WIDTH": _integer(params["DATA_WIDTH"], "DATA_WIDTH", 1),
         "DEPTH": _integer(params["DEPTH"], "DEPTH", 2),
     }
     return FifoConfig(
@@ -79,3 +78,11 @@ def load_config(path: Path) -> FifoConfig:
         seed=_integer(data.get("seed"), "seed", 0),
         timeout_seconds=_integer(data.get("timeout_seconds"), "timeout_seconds", 1),
     )
+
+
+def load_smoke_config(path: Path) -> FifoConfig:
+    """The five-cycle trace carries both 0xA5 and 0x3C without truncation."""
+    cfg = load_config(path)
+    if cfg.parameters["DATA_WIDTH"] < 8:
+        raise ValueError("Smoke requires DATA_WIDTH >= 8")
+    return cfg

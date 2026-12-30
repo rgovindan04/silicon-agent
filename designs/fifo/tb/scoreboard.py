@@ -41,10 +41,11 @@ class Observation(TypedDict):
 
 
 class Scoreboard:
-    """Keep every sampled transaction through the first divergence."""
+    """Freeze on the first divergence, retaining a bounded diagnostic window."""
 
     def __init__(self) -> None:
         self.history: list[Observation] = []
+        self.cycle = 0
 
     def check(
         self,
@@ -57,9 +58,10 @@ class Scoreboard:
             raise RuntimeError("Cannot sample after the first mismatch")
         outputs = asdict(expected)
         mismatches = [name for name, value in outputs.items() if actual[name] != value]
+        self.cycle += 1
         self.history.append(
             Observation(
-                cycle=len(self.history) + 1,
+                cycle=self.cycle,
                 time_ns=time_ns,
                 inputs=inputs.copy(),
                 expected=outputs,
@@ -67,4 +69,5 @@ class Scoreboard:
                 mismatched_signals=mismatches,
             )
         )
+        del self.history[:-16]
         return mismatches

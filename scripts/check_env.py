@@ -42,12 +42,12 @@ def main() -> int:
         except PackageNotFoundError:
             report(package, None)
 
-    for name in ("git", "uv", "make", "iverilog", "vvp", "verilator", "gtkwave"):
+    for name in ("git", "uv", "make", "iverilog", "vvp", "verilator", "surfer", "gtkwave"):
         flag = "-V" if name in {"iverilog", "vvp", "gtkwave"} else "--version"
         value = tool_version(name, flag)
         if name == "make" and value and "GNU Make" not in value:
             value = None
-        report(name, value, optional=name == "gtkwave")
+        report(name, value, optional=name in {"gtkwave", "surfer"})
 
     if missing:
         print("Check installation or PATH for " + ", ".join(missing), file=sys.stderr)

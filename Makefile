@@ -4,7 +4,7 @@ export UV_CACHE_DIR ?= $(CURDIR)/.uv-cache
 PYTHON := .venv/bin/python
 CODE := src scripts tests designs
 
-.PHONY: help setup doctor toolchain-test smoke mutation-smoke test lint format typecheck check clean
+.PHONY: help setup doctor toolchain-test smoke mutation-smoke regression test lint format typecheck check clean
 
 help: ## Show available commands
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -23,6 +23,9 @@ smoke: ## Verify the FIFO against the five-cycle contract
 
 mutation-smoke: ## Require a clean baseline, exact FIFO-001 detection and clean recheck
 	$(PYTHON) -m scripts.mutation_smoke
+
+regression: ## Run directed tests (optional CONFIG=8x3 TEST=ordered_reads WAVES=1)
+	$(PYTHON) -m scripts.regression
 
 test: ## Run Python infrastructure and model tests
 	$(PYTHON) -m pytest -q

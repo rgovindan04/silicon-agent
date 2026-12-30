@@ -122,10 +122,10 @@ def test_external_errors_are_infrastructure(
     tmp_path: Path, stage: str, error: Exception, status: str
 ) -> None:
     with (
-        patch("scripts.run_smoke.tool_version", return_value="test"),
-        patch("scripts.run_smoke.icarus_bridge", return_value=("plugin", {})),
+        patch("scripts.fifo_runner.tool_version", return_value="test"),
+        patch("scripts.fifo_runner.icarus_bridge", return_value=("plugin", {})),
         patch(
-            "scripts.run_smoke.subprocess.run",
+            "scripts.fifo_runner.subprocess.run",
             side_effect=[error] if stage == "compile" else [None, error],
         ),
     ):

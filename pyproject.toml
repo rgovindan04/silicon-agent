@@ -25,6 +25,7 @@ line-length = 96
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
+mypy_path = "src"
 python_version = "3.11"
 # Resolve design-local modules such as designs.fifo.tb.model from the repo root.
 explicit_package_bases = true

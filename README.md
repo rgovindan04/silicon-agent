@@ -12,6 +12,12 @@ against the [Python model](designs/fifo/tb/model.py) and the five-cycle
 [contract](designs/fifo/spec.md). Run `make mutation-smoke` to reproduce
 FIFO-001 in an isolated copy and verify the original again. See the
 [verification guide](docs/verification.md) for timing, evidence and exit codes.
+
+`make regression` runs 23 directed tests across seven parameter combinations.
+The measured suite checked 4,296 cycles and hit 311 of 311 applicable functional
+coverage bins. To replay just one case with a VCD for Surfer, run
+`make regression CONFIG=8x3 TEST=simultaneous_full WAVES=1`.
+
 Until the CLI is implemented,
 `python -m siliconagent` prints a diagnostic and exits with code 2.
 No API key is needed.
@@ -31,7 +37,7 @@ make mutation-smoke
 uv selects Python 3.11 and installs the package in editable mode. Python source
 changes take effect without reinstalling. PyYAML and cocotb are runtime
 dependencies. pytest, Ruff, mypy and PyYAML type stubs support development.
-GTKWave and Surfer are optional waveform viewers.
+Surfer is the preferred optional waveform viewer. GTKWave also works with VCD.
 
 | Command | Purpose |
 | --- | --- |
@@ -41,6 +47,8 @@ GTKWave and Surfer are optional waveform viewers.
 | `make toolchain-test` | Lint, compile and simulate an isolated inverter |
 | `make smoke` | Check all four outputs over five FIFO cycles |
 | `make mutation-smoke` | Require clean → FIFO-001 detected → clean |
+| `make regression` | Verilator lint, Icarus simulations and mandatory coverage |
+| `make mutation-smoke WAVES=1` | Capture VCD files for the baseline, mutant and recheck |
 | `make test` | Run Python infrastructure and FIFO model tests |
 | `make lint` / `make format` | Check style / apply formatting |
 | `make typecheck` | Run strict mypy |
@@ -51,8 +59,8 @@ GTKWave and Surfer are optional waveform viewers.
 
 | Directory | Contents |
 | --- | --- |
-| src/siliconagent | Package layout for the future CLI, configuration, verification, tools, reporting and agent |
-| designs/fifo | Contract, defaults, RTL and Python reference model |
+| src/siliconagent | Verification result and waveform validation, future tool packages |
+| designs/fifo | Contract, RTL, model, directed vectors, coverage and cocotb tests |
 | benchmarks | FIFO-001 definition, stimulus and expected signature |
 | scripts | Environment checks, Icarus runners, result checking and cleanup |
 | tests | Python unit tests and space for integration tests |
@@ -62,8 +70,8 @@ GTKWave and Surfer are optional waveform viewers.
 
 ## Roadmap
 
-1. Extend the five-cycle smoke test with directed capacity and wraparound tests.
-2. **v0.1** — Add lint, seeded regressions, reports and five faulty variants.
+1. Extend deterministic verification with reproducible seeded traffic.
+2. **v0.1** — Unify verification commands and score all five specified defects.
 3. **v0.2** — Evaluate bounded repair attempts with visible and held-out tests.
 
 See [SiliconAgent.md](SiliconAgent.md), [architecture](docs/architecture.md)

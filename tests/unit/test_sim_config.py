@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from scripts.fifo_config import load_config
+from scripts.fifo_config import load_config, load_smoke_config
 
 
 @pytest.fixture
@@ -68,7 +68,7 @@ def test_invalid_setting(config: Path, field: str, value: object) -> None:
     data[field] = value
     config.write_text(yaml.safe_dump(data))
     with pytest.raises(ValueError):
-        load_config(config)
+        load_smoke_config(config)
 
 
 @pytest.mark.parametrize("content", ["", "sources: [", "[]", "{}"])
@@ -82,3 +82,17 @@ def test_invalid_document(tmp_path: Path, content: str) -> None:
 def test_missing_document(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="design.yaml"):
         load_config(tmp_path / "design.yaml")
+
+
+@pytest.mark.parametrize("width", [1, 4, 7])
+def test_narrow_width_is_legal_except_for_smoke(config: Path, width: int) -> None:
+    config.write_text(config.read_text().replace("DATA_WIDTH: 16", f"DATA_WIDTH: {width}"))
+    assert load_config(config).parameters["DATA_WIDTH"] == width
+    with pytest.raises(ValueError, match="Smoke"):
+        load_smoke_config(config)
+
+
+def test_zero_width_is_invalid(config: Path) -> None:
+    config.write_text(config.read_text().replace("DATA_WIDTH: 16", "DATA_WIDTH: 0"))
+    with pytest.raises(ValueError):
+        load_config(config)

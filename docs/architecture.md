@@ -1,18 +1,37 @@
 # Architecture and scope
 
-The permanent [FIFO smoke workflow](verification.md) lives in scripts and
-designs/fifo/tb. It runs independently of the planned production CLI.
+## Directed and smoke verification
+
+The [verification workflows](verification.md) use one [runner](../scripts/fifo_runner.py).
+The Make targets select an experiment. A full regression nests seven isolated
+configuration runs under one report directory. Each compiles once and runs
+23 reset-first cocotb tests in a single vvp process.
 
 ```text
-design.yaml → runner → iverilog → vvp + cocotb
-                                       │
-             contract inputs ──┬───────┴─→ RTL outputs
-                               └→ model → expected outputs ← contract check
-                                      │
-                              scoreboard → evidence.json
-                      cocotb → results.xml
-                               both → result.json
+design.yaml + matrix entry ─┬─ Verilator lint (directed)
+                           ├─ Icarus build → vvp + cocotb → results.xml
+                           └─ test vectors → driver → DUT → sampled outputs
+                                         └→ deque model → scoreboard
+                                                    ↓
+                                         ordered cycle evidence
+                                                    ↓
+                        XML + replay validation + optional VCD check
+                                                    ↓
+                            coverage per configuration → matrix report
 ```
+
+The testbench sends shared input vectors to both implementations and checks
+all four public outputs. Smoke also checks explicit specification expectations.
+The Python runner checks test names, seed, counters, timing and every recorded
+transaction. It replays the same model to detect evidence corruption. Model
+correctness is tested separately with specification examples. Coverage uses
+only checked, settled interface observations. No test reads internal pointers.
+
+[Result validation](../src/siliconagent/verification/results.py) and
+[waveform inspection](../src/siliconagent/verification/waveforms.py) live
+in the package. The scenario plan and coverage definitions remain with the
+FIFO. The regression coordinator aggregates configuration-qualified counts.
+A focused test replay reports its partial coverage separately from the full gate.
 
 The runner validates the XML and cycle history together. The mutation
 wrapper evaluates three independent runs and records its own decision in

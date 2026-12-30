@@ -1,7 +1,9 @@
-"""Drive the synchronous FIFO smoke trace and capture settled outputs."""
+"""Drive the synchronous FIFO traces and capture settled outputs."""
 
 import json
 import os
+from collections.abc import Sequence
+from contextlib import nullcontext
 from pathlib import Path
 from typing import cast
 
@@ -29,13 +31,12 @@ def sample(dut: HierarchyObject) -> dict[str, int | str]:
     return outputs
 
 
-@cocotb.test()
-async def smoke(dut: HierarchyObject) -> None:
+async def exercise(dut: HierarchyObject, name: str, vectors: Sequence[Inputs]) -> None:
     params = json.loads(os.environ["FIFO_PARAMETERS"])
     # Check the elaborated values even when the trace never reaches full.
-    for name, value in params.items():
-        if int(getattr(dut, name).value) != value:
-            raise RuntimeError(f"Elaborated {name} differs from configuration")
+    for param, value in params.items():
+        if int(getattr(dut, param).value) != value:
+            raise RuntimeError(f"Elaborated {param} differs from configuration")
     model = FifoModel(data_width=params["DATA_WIDTH"], depth=params["DEPTH"])
     scoreboard = Scoreboard()
     evidence = Path(os.environ["FIFO_EVIDENCE"])
@@ -45,20 +46,47 @@ async def smoke(dut: HierarchyObject) -> None:
     clk.value = 0
     clock = Clock(clk, 10, unit="ns")
     clock.start(start_high=False)
-    for cycle, (inputs, specified) in enumerate(zip(STIMULUS, EXPECTED, strict=True), 1):
-        if cycle > 1:
-            await FallingEdge(clk)
-        drive(dut, inputs)
-        await RisingEdge(clk)
-        await ReadOnly()  # Both nonblocking assignments and flag logic have settled.
+    with evidence.open("a") if name != "smoke" else nullcontext() as stream:
+        for cycle, inputs in enumerate(vectors, 1):
+            if cycle > 1:
+                await FallingEdge(clk)
+            drive(dut, inputs)
+            await RisingEdge(clk)
+            await ReadOnly()  # Both nonblocking assignments and flag logic have settled.
 
-        expected = model.step(**inputs)
-        if expected != specified:
-            raise RuntimeError(f"Cycle {cycle}: model {expected} disagrees with {specified}")
-        mismatches = scoreboard.check(get_sim_time("ns"), inputs, expected, sample(dut))
-        if mismatches:
-            break
+            expected = model.step(**inputs)
+            if name == "smoke" and expected != (specified := EXPECTED[cycle - 1]):
+                raise RuntimeError(
+                    f"Cycle {cycle}: model {expected} disagrees with {specified}"
+                )
+            mismatches = scoreboard.check(get_sim_time("ns"), inputs, expected, sample(dut))
+            if stream is not None:
+                # Stream full records to disk, retaining only the recent window in memory.
+                stream.write(json.dumps({"test": name, **scoreboard.history[-1]}) + "\n")
+            if mismatches:
+                break
 
-    evidence.write_text(json.dumps({"history": scoreboard.history}, indent=2) + "\n")
+    if name == "smoke":
+        evidence.write_text(json.dumps({"history": scoreboard.history}, indent=2) + "\n")
     if mismatches:
         raise AssertionError(f"FIFO_MISMATCH cycle {cycle}: {', '.join(mismatches)}")
+
+
+def register(name: str, vectors: Sequence[Inputs]) -> None:
+    """One cocotb test per selected case, with a new clock, reset and model."""
+
+    async def run_case(dut: HierarchyObject) -> None:
+        await exercise(dut, name, vectors)
+
+    globals()[name] = cocotb.test(name=name)(run_case)
+
+
+if os.environ.get("FIFO_SUITE") == "directed":
+    from designs.fifo.tb.directed import directed_cases
+
+    settings = json.loads(os.environ["FIFO_PARAMETERS"])
+    cases = directed_cases(settings["DATA_WIDTH"], settings["DEPTH"])
+    for case in json.loads(os.environ["FIFO_TESTS"]):
+        register(case, cases[case])
+else:
+    register("smoke", STIMULUS)

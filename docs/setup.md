@@ -32,8 +32,13 @@ Open the repository root in VS Code. The shared workspace settings select
 and associate `.sv` and `.svh` with SystemVerilog. If VS Code remembers a
 different interpreter, use **Python: Select Interpreter** to choose `.venv`.
 
-For waveform inspection, use GTKWave or the
+The preferred optional viewer is Surfer. Check the standalone executable with
+`surfer --version` or `make doctor`. The Apple Silicon development machine
+already has Surfer 0.5.0. No installation is required there. Neither command
+opens a waveform. Missing viewers never block the tests. You can also use the
 [Surfer extension for VS Code](https://marketplace.visualstudio.com/items?itemName=surfer-project.surfer).
+Open a saved VCD with `surfer path/to/trace.vcd` or use the extension.
+See [the FIFO-001 walkthrough](verification.md#inspect-fifo-001-in-surfer).
 The workspace recommends extensions without installing them. Waveform files
 remain visible in the Explorer but are excluded from text searches.
 
@@ -74,4 +79,4 @@ Saved reports, waveforms and benchmark inputs are outside cleanup scope.
   interpreter and simulator for the same architecture. Run `make toolchain-test`
   again and inspect the first loader error before the XML diagnostic.
 - **No waveform viewer** — Headless validation needs neither viewer.
-  Doctor probes the GTKWave executable separately from any VS Code extensions.
+  Doctor probes Surfer and GTKWave executables separately from VS Code extensions.
