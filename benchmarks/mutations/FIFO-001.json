@@ -1,0 +1,15 @@
+{
+  "id": "FIFO-001",
+  "description": "Increment count on simultaneous accepted read and write.",
+  "source": "sync_fifo.sv",
+  "before": "2'b10: count <= count + 1'b1;",
+  "after": "2'b10, 2'b11: count <= count + 1'b1;",
+  "stimulus": [
+    {"rst_n": false, "wr_en": false, "rd_en": false, "wr_data": 0},
+    {"rst_n": true, "wr_en": true, "rd_en": true, "wr_data": 165},
+    {"rst_n": true, "wr_en": true, "rd_en": true, "wr_data": 60},
+    {"rst_n": true, "wr_en": false, "rd_en": true, "wr_data": 0},
+    {"rst_n": true, "wr_en": false, "rd_en": true, "wr_data": 0}
+  ],
+  "first_mismatch": {"cycle": 3, "signal": "count", "expected": 1, "actual": 2}
+}

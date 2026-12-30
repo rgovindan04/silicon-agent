@@ -2,9 +2,11 @@
 
 Read SiliconAgent.md before architectural decisions. Follow its release roadmap
 and the current task scope. Phase 0 developer tooling is complete.
-The next milestone is the parameterized synchronous FIFO defined in
-designs/fifo/spec.md. Work incrementally with the user on the RTL, independent
-queue model and five-cycle smoke test before adding CLI functionality.
+The user directs architecture and reviews results. Codex owns implementation,
+testing, debugging and documentation. Deliver incremental, tested changes and
+explain decisions with evidence. Leave coding exercises to explicit requests.
+Use designs/fifo/spec.md as the FIFO contract. Keep the five-cycle smoke test
+and FIFO-001 reproducible before extending the verification workflow.
 
 - Preserve existing user changes. Prefer small, independently testable changes.
 - Write clear documentation and typed Python. Use pathlib for filesystem work.

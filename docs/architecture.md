@@ -1,9 +1,23 @@
 # Architecture and scope
 
-Python unit tests cover the FIFO model and development checks. The inverter probe
-uses a fresh temporary directory and checks the simulator's XML for one
-passing test. It imports no FIFO files. The package under src is reserved
-for the following roadmap from [SiliconAgent.md](../SiliconAgent.md).
+The permanent [FIFO smoke workflow](verification.md) lives in scripts and
+designs/fifo/tb. It runs independently of the planned production CLI.
+
+```text
+design.yaml → runner → iverilog → vvp + cocotb
+                                       │
+             contract inputs ──┬───────┴─→ RTL outputs
+                               └→ model → expected outputs ← contract check
+                                      │
+                              scoreboard → evidence.json
+                      cocotb → results.xml
+                               both → result.json
+```
+
+The runner validates the XML and cycle history together. The mutation
+wrapper evaluates three independent runs and records its own decision in
+mutation.json. A detected mutation keeps its failing verification verdict.
+The separate inverter probe checks only the simulator bridge.
 
 ## v0.1 — Reproducible verification
 

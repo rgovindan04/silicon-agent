@@ -46,7 +46,21 @@ def confirm_pass(report: Path) -> None:
 
 
 def config(*args: str) -> str:
-    return subprocess.check_output(["cocotb-config", *args], text=True, timeout=10).strip()
+    return subprocess.check_output(
+        [sys.executable, "-m", "cocotb_tools.config", *args], text=True, timeout=10
+    ).strip()
+
+
+def icarus_bridge() -> tuple[str, dict[str, str]]:
+    """Load cocotb into vvp using the active interpreter and its VPI library."""
+    plugin = config("--lib-name-path", "vpi", "icarus")
+    env = dict(
+        os.environ,
+        PYGPI_PYTHON_BIN=sys.executable,
+        GPI_USERS=";".join([config("--libpython"), config("--pygpi-entry-point")]),
+        TOPLEVEL_LANG="verilog",
+    )
+    return plugin, env
 
 
 def main() -> None:
@@ -63,17 +77,12 @@ def main() -> None:
         subprocess.run(
             ["verilator", "--lint-only", "probe.sv"], cwd=work, check=True, timeout=30
         )
-        # Load cocotb into vvp via the Verilog Procedural Interface (VPI).
-        plugin = config("--lib-name-path", "vpi", "icarus")
-        env = dict(
-            os.environ,
+        plugin, env = icarus_bridge()
+        env.update(
             PYTHONPATH=str(work),
-            PYGPI_PYTHON_BIN=sys.executable,
-            GPI_USERS=";".join([config("--libpython"), config("--pygpi-entry-point")]),
             COCOTB_TOPLEVEL="probe",
             COCOTB_TEST_MODULES="probe_test",
             COCOTB_RESULTS_FILE=str(work / "results.xml"),
-            TOPLEVEL_LANG="verilog",
         )
         subprocess.run(
             ["vvp", "-m", plugin, "probe.vvp"], cwd=work, env=env, check=True, timeout=30
